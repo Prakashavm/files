@@ -1,0 +1,13 @@
+WebSocket Client (Actor): The user sends a message through WebSocket.
+
+Kafka Producer (Microservice 1): The message is produced by the Kafka Producer and sent to a Kafka topic.
+
+Kafka Consumer (Microservice 2): Microservice 2 listens to the Kafka topic.
+
+Event Generation & Delegation Pattern: Microservice 2 processes the events using delegation.
+
+Observer Pattern: Various components are notified when an event is generated.
+
+Visitor Pattern: Event handlers process the event based on its type.
+
+MongoDB Save: Processed data is saved to MongoDB.

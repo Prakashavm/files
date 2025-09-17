@@ -1,0 +1,7 @@
+kafka
+
+create zookeeper -  cmd //c zookeeper-server-start.bat ../../config/zookeeper.properties
+create server    -  cmd //c kafka-server-start.bat ../../config/server.properties
+create topic     -  cmd //c kafka-topics.bat --create --topic topic-example --bootstrap-server localhost:9092 --partitions 1 --replication-factor 1
+create message   -  cmd //c kafka-console-producer.bat --topic topic-example --bootstrap-server localhost:9092
+getting message  -  cmd //c kafka-console-consumer.bat --topic topic-example --bootstrap-server localhost:9092 --from-beginning

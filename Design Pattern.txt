@@ -1,0 +1,830 @@
+Design Pattern
+===============
+ * Creational Design Pattern
+================================
+    -> Step 1: What is Singleton Design Pattern?
+            
+                  * It is a creational design pattern.
+
+                  * It ensures that only one object (instance) of a class is created throughout the application.
+
+                  * It provides a global point of access to that instance.
+    
+   -> Step 2: Why do we need Singleton? (Real-world analogy)
+
+                  * Imagine you’re building a banking system:
+
+                  * You need only one connection to the database for efficiency.
+
+                  * You need only one configuration manager (reading config files).
+
+                  * You need only one logger (writing logs).
+				  
+  -> Step 3: Key Features of Singleton
+
+                  * Private Constructor → Prevents direct object creation.
+
+                  * Private Static Instance → Holds the single object.
+
+                  * Public Static Method → Provides global access to the object.
+ 
+  -> Step 4: Code Example (Basic Singleton)
+
+          // Singleton Class
+class DatabaseConnection {
+    // Step 1: create private static instance
+    private static DatabaseConnection instance;
+
+    // Step 2: private constructor (stop outside object creation)
+    private DatabaseConnection() {
+        System.out.println("Database connection created!");
+    }
+
+    // Step 3: public method to provide access
+    public static DatabaseConnection getInstance() {
+        if (instance == null) {
+            instance = new DatabaseConnection(); // create only once
+        }
+        return instance;
+    }
+
+    public void query(String sql) {
+        System.out.println("Executing SQL: " + sql);
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        // Try to create multiple objects
+        DatabaseConnection db1 = DatabaseConnection.getInstance();
+        DatabaseConnection db2 = DatabaseConnection.getInstance();
+
+        System.out.println(db1 == db2); // true (same object)
+
+        db1.query("SELECT * FROM users");
+    }
+}
+
+
+Output
+
+Database connection created!
+true
+Executing SQL: SELECT * FROM users
+
+
+👉 Even though we tried to create multiple objects, only one object is created.
+
+🔹 Step 5: Types of Singleton
+
+There are multiple ways to implement Singleton:
+
+Eager Initialization → instance created at class loading.
+
+Lazy Initialization → instance created when needed (on demand).
+
+Thread-Safe Singleton → safe in multi-threaded environment (using synchronized).
+
+Bill Pugh Singleton (Best Practice) → uses inner static helper class.
+
+🔹 Step 6: Real-World Example
+
+Logger (one log file for the whole app).
+
+Printer spooler (only one printer job handler).
+
+Configuration reader (only one source of config values).
+
+Database connection pool manager (only one pool controller). 
+
+
+
+    Factory Design Pattern 
+	======================
+	
+	          🔹 Step 1: What is Factory Method Pattern?
+
+It is a creational design pattern.
+
+Instead of creating objects directly using new, you delegate object creation to a factory method.
+
+It allows you to decouple object creation logic from client code.
+
+💡 Analogy: Think of a car showroom. You don’t build cars yourself; you just say "I want SUV" and the factory gives you the right car.
+
+🔹 Step 2: Why Factory Method?
+
+Avoids repeating new everywhere.
+
+Client doesn’t need to know which class to instantiate.
+
+Easy to extend when new product types come.
+
+🔹 Step 3: Core Java Example
+// Product interface
+interface Notification {
+    void notifyUser();
+}
+
+// Concrete products
+class EmailNotification implements Notification {
+    public void notifyUser() {
+        System.out.println("Sending Email Notification...");
+    }
+}
+
+class SMSNotification implements Notification {
+    public void notifyUser() {
+        System.out.println("Sending SMS Notification...");
+    }
+}
+
+// Factory class
+class NotificationFactory {
+    public Notification createNotification(String type) {
+        if (type.equalsIgnoreCase("EMAIL")) {
+            return new EmailNotification();
+        } else if (type.equalsIgnoreCase("SMS")) {
+            return new SMSNotification();
+        }
+        throw new IllegalArgumentException("Unknown type " + type);
+    }
+}
+
+// Client
+public class Main {
+    public static void main(String[] args) {
+        NotificationFactory factory = new NotificationFactory();
+
+        Notification n1 = factory.createNotification("EMAIL");
+        n1.notifyUser();
+
+        Notification n2 = factory.createNotification("SMS");
+        n2.notifyUser();
+    }
+}
+
+
+Output:
+
+Sending Email Notification...
+Sending SMS Notification...
+
+🔹 Step 4: Factory Method with Spring
+
+Now, let’s make it Spring-friendly.
+
+✅ Service classes
+interface Notification {
+    void notifyUser();
+}
+
+class EmailNotification implements Notification {
+    public void notifyUser() {
+        System.out.println("Sending Email Notification...");
+    }
+}
+
+class SMSNotification implements Notification {
+    public void notifyUser() {
+        System.out.println("Sending SMS Notification...");
+    }
+}
+
+✅ Factory Bean in Spring
+import org.springframework.stereotype.Component;
+
+@Component
+public class NotificationFactory {
+    public Notification createNotification(String type) {
+        if ("EMAIL".equalsIgnoreCase(type)) {
+            return new EmailNotification();
+        } else if ("SMS".equalsIgnoreCase(type)) {
+            return new SMSNotification();
+        }
+        throw new IllegalArgumentException("Unknown type " + type);
+    }
+}
+
+✅ Spring Boot Application (Client)
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class FactoryDemoApp implements CommandLineRunner {
+
+    @Autowired
+    private NotificationFactory notificationFactory;
+
+    public static void main(String[] args) {
+        SpringApplication.run(FactoryDemoApp.class, args);
+    }
+
+    @Override
+    public void run(String... args) {
+        Notification email = notificationFactory.createNotification("EMAIL");
+        email.notifyUser();
+
+        Notification sms = notificationFactory.createNotification("SMS");
+        sms.notifyUser();
+    }
+}
+
+
+Output:
+
+Sending Email Notification...
+Sending SMS Notification...
+
+🔹 Step 5: Real-World Use Case in Spring
+
+Spring Data JPA uses Factory pattern internally to create repository implementations.
+
+Spring BeanFactory itself is a Factory design pattern → it creates and manages beans.
+
+Example in your Full Stack project → you can use Factory Method for:
+
+Choosing payment gateway (PayPal, Stripe, Razorpay).
+
+Choosing notification channel (Email, SMS, Push).
+
+✅ So, Factory Method in Spring Boot is just creating a factory bean that decides which implementation to return.
+
+👉 Do you want me to prepare one real-world Factory Method example with UserService → PaymentFactory (CreditCard, UPI, Wallet) that you can directly plug into your project?
+
+You said:
+yes
+ChatGPT said:
+
+Nice 🚀 Let’s build a real-world Factory Method Example in Spring Boot with PaymentService.
+This is exactly the kind of example you can plug into your Full Stack project.
+
+🔹 Problem Statement
+
+Your app needs to handle multiple payment types:
+
+UPI
+
+Credit Card
+
+Wallet
+
+Instead of writing if-else everywhere, we’ll use a Factory Method to decide which payment service to use.
+
+🔹 Step 1: Payment Interface
+public interface Payment {
+    void pay(double amount);
+}
+
+🔹 Step 2: Concrete Payment Classes
+import org.springframework.stereotype.Component;
+
+@Component
+public class UpiPayment implements Payment {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Paid ₹" + amount + " using UPI");
+    }
+}
+
+@Component
+public class CreditCardPayment implements Payment {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Paid ₹" + amount + " using Credit Card");
+    }
+}
+
+@Component
+public class WalletPayment implements Payment {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Paid ₹" + amount + " using Wallet");
+    }
+}
+
+🔹 Step 3: Factory Class
+import org.springframework.stereotype.Component;
+
+@Component
+public class PaymentFactory {
+
+    public Payment getPaymentMethod(String type) {
+        switch (type.toUpperCase()) {
+            case "UPI":
+                return new UpiPayment();
+            case "CREDIT":
+                return new CreditCardPayment();
+            case "WALLET":
+                return new WalletPayment();
+            default:
+                throw new IllegalArgumentException("Unknown payment type: " + type);
+        }
+    }
+}
+
+🔹 Step 4: Service Layer (Using Factory)
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PaymentService {
+
+    @Autowired
+    private PaymentFactory paymentFactory;
+
+    public void makePayment(String type, double amount) {
+        Payment payment = paymentFactory.getPaymentMethod(type);
+        payment.pay(amount);
+    }
+}
+
+🔹 Step 5: Spring Boot Application (Client)
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class PaymentApp implements CommandLineRunner {
+
+    @Autowired
+    private PaymentService paymentService;
+
+    public static void main(String[] args) {
+        SpringApplication.run(PaymentApp.class, args);
+    }
+
+    @Override
+    public void run(String... args) {
+        paymentService.makePayment("UPI", 1500.0);
+        paymentService.makePayment("CREDIT", 5000.0);
+        paymentService.makePayment("WALLET", 800.0);
+    }
+}
+
+🔹 Output
+Paid ₹1500.0 using UPI
+Paid ₹5000.0 using Credit Card
+Paid ₹800.0 using Wallet
+
+🔹 Interview Tip (How to Explain)
+
+If asked: “How did you implement Factory Method in your project?” →
+
+👉 You can say:
+
+In my project, I had multiple payment options like UPI, Credit Card, and Wallet.
+Instead of writing multiple if-else conditions in the service, I implemented the Factory Method Pattern.
+I created a PaymentFactory class that returns the correct payment implementation based on input.
+This makes the code scalable – if tomorrow we add PayPal or NetBanking, I just need to add a new class without touching existing logic.
+
+   Abstract Factory Design
+   =======================
+   
+   🔹 Step 1: What is Abstract Factory Pattern?
+
+It is a creational design pattern.
+
+It provides an interface for creating families of related objects without specifying their exact classes.
+
+Think of it as a Factory of Factories.
+
+💡 Analogy: A furniture company that makes different styles (Victorian, Modern). Each style produces related objects (Chair, Table, Sofa). You don’t directly pick classes; you pick a factory (ModernFactory or VictorianFactory).
+
+🔹 Step 2: Why Abstract Factory?
+
+Use when your system needs to create related objects together.
+
+Avoids mixing different families (e.g., Modern Chair with Victorian Sofa).
+
+Makes code extensible (add new families easily).
+
+🔹 Step 3: Core Java Example
+✅ Product Interfaces
+interface Button {
+    void paint();
+}
+
+interface Checkbox {
+    void render();
+}
+
+✅ Concrete Products (Windows style)
+class WindowsButton implements Button {
+    public void paint() {
+        System.out.println("Rendering Windows Button");
+    }
+}
+
+class WindowsCheckbox implements Checkbox {
+    public void render() {
+        System.out.println("Rendering Windows Checkbox");
+    }
+}
+
+✅ Concrete Products (Mac style)
+class MacButton implements Button {
+    public void paint() {
+        System.out.println("Rendering Mac Button");
+    }
+}
+
+class MacCheckbox implements Checkbox {
+    public void render() {
+        System.out.println("Rendering Mac Checkbox");
+    }
+}
+
+✅ Abstract Factory
+interface GUIFactory {
+    Button createButton();
+    Checkbox createCheckbox();
+}
+
+✅ Concrete Factories
+class WindowsFactory implements GUIFactory {
+    public Button createButton() {
+        return new WindowsButton();
+    }
+    public Checkbox createCheckbox() {
+        return new WindowsCheckbox();
+    }
+}
+
+class MacFactory implements GUIFactory {
+    public Button createButton() {
+        return new MacButton();
+    }
+    public Checkbox createCheckbox() {
+        return new MacCheckbox();
+    }
+}
+
+✅ Client
+public class Main {
+    public static void main(String[] args) {
+        GUIFactory factory = new WindowsFactory();  // Could be MacFactory too
+
+        Button button = factory.createButton();
+        Checkbox checkbox = factory.createCheckbox();
+
+        button.paint();
+        checkbox.render();
+    }
+}
+
+
+Output:
+
+Rendering Windows Button
+Rendering Windows Checkbox
+
+🔹 Step 4: Abstract Factory with Spring Boot (Real-world)
+
+👉 Let’s build a Notification System with two families:
+
+Email Notification Family
+
+SMS Notification Family
+
+Each family will create MessageSender and MessageParser.
+
+✅ Product Interfaces
+public interface MessageSender {
+    void send(String message);
+}
+
+public interface MessageParser {
+    void parse(String message);
+}
+
+✅ Concrete Products (Email family)
+import org.springframework.stereotype.Component;
+
+@Component
+public class EmailSender implements MessageSender {
+    @Override
+    public void send(String message) {
+        System.out.println("Sending Email: " + message);
+    }
+}
+
+@Component
+public class EmailParser implements MessageParser {
+    @Override
+    public void parse(String message) {
+        System.out.println("Parsing Email message: " + message);
+    }
+}
+
+✅ Concrete Products (SMS family)
+import org.springframework.stereotype.Component;
+
+@Component
+public class SmsSender implements MessageSender {
+    @Override
+    public void send(String message) {
+        System.out.println("Sending SMS: " + message);
+    }
+}
+
+@Component
+public class SmsParser implements MessageParser {
+    @Override
+    public void parse(String message) {
+        System.out.println("Parsing SMS message: " + message);
+    }
+}
+
+✅ Abstract Factory
+public interface NotificationFactory {
+    MessageSender createSender();
+    MessageParser createParser();
+}
+
+✅ Concrete Factories
+import org.springframework.stereotype.Component;
+
+@Component("emailFactory")
+public class EmailFactory implements NotificationFactory {
+    public MessageSender createSender() {
+        return new EmailSender();
+    }
+    public MessageParser createParser() {
+        return new EmailParser();
+    }
+}
+
+@Component("smsFactory")
+public class SmsFactory implements NotificationFactory {
+    public MessageSender createSender() {
+        return new SmsSender();
+    }
+    public MessageParser createParser() {
+        return new SmsParser();
+    }
+}
+
+✅ Service Layer
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class NotificationService {
+
+    private final NotificationFactory factory;
+
+    @Autowired
+    public NotificationService(NotificationFactory factory) {
+        this.factory = factory;
+    }
+
+    public void processMessage(String message) {
+        MessageParser parser = factory.createParser();
+        parser.parse(message);
+
+        MessageSender sender = factory.createSender();
+        sender.send(message);
+    }
+}
+
+✅ Spring Boot Application (Client)
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class AbstractFactoryApp implements CommandLineRunner {
+
+    public static void main(String[] args) {
+        SpringApplication.run(AbstractFactoryApp.class, args);
+    }
+
+    @Override
+    public void run(String... args) {
+        try (AnnotationConfigApplicationContext context = 
+                 new AnnotationConfigApplicationContext(AbstractFactoryApp.class)) {
+
+            // Get Email Factory
+            NotificationFactory emailFactory = (NotificationFactory) context.getBean("emailFactory");
+            NotificationService emailService = new NotificationService(emailFactory);
+            emailService.processMessage("Welcome via Email!");
+
+            // Get SMS Factory
+            NotificationFactory smsFactory = (NotificationFactory) context.getBean("smsFactory");
+            NotificationService smsService = new NotificationService(smsFactory);
+            smsService.processMessage("Welcome via SMS!");
+        }
+    }
+}
+
+🔹 Output
+Parsing Email message: Welcome via Email!
+Sending Email: Welcome via Email!
+Parsing SMS message: Welcome via SMS!
+Sending SMS: Welcome via SMS!
+
+        
+		Builder Desgin pattern
+		======================
+		
+🔹 Step 1: What is Builder Pattern?
+
+Creational design pattern.
+
+Used to construct complex objects step by step.
+
+Allows you to separate object construction from representation.
+
+Often used when a class has lots of fields (some optional, some required).
+
+💡 Analogy: Think of building a Pizza 🍕. You may add cheese, toppings, sauce, etc. Instead of writing a huge constructor with 10 arguments, you build it step by step.
+
+🔹 Step 2: Why Builder?
+
+Avoids telescoping constructors problem (too many parameters).
+
+Makes object creation readable and flexible.
+
+You can create immutable objects easily.
+
+🔹 Step 3: Core Java Example
+✅ Without Builder (problem)
+class User {
+    private String name;
+    private int age;
+    private String email;
+    private String phone;
+    private String address;
+
+    public User(String name, int age, String email, String phone, String address) {
+        this.name = name;
+        this.age = age;
+        this.email = email;
+        this.phone = phone;
+        this.address = address;
+    }
+}
+
+
+Creating an object:
+
+User user = new User("John", 25, "john@mail.com", "12345", "India");
+
+
+😖 Hard to read → which argument is which?
+
+✅ With Builder (solution)
+class User {
+    private String name;
+    private int age;
+    private String email;
+    private String phone;
+    private String address;
+
+    private User(UserBuilder builder) {
+        this.name = builder.name;
+        this.age = builder.age;
+        this.email = builder.email;
+        this.phone = builder.phone;
+        this.address = builder.address;
+    }
+
+    public static class UserBuilder {
+        private String name;
+        private int age;
+        private String email;
+        private String phone;
+        private String address;
+
+        public UserBuilder setName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public UserBuilder setAge(int age) {
+            this.age = age;
+            return this;
+        }
+
+        public UserBuilder setEmail(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public UserBuilder setPhone(String phone) {
+            this.phone = phone;
+            return this;
+        }
+
+        public UserBuilder setAddress(String address) {
+            this.address = address;
+            return this;
+        }
+
+        public User build() {
+            return new User(this);
+        }
+    }
+}
+
+
+Creating object:
+
+public class Main {
+    public static void main(String[] args) {
+        User user = new User.UserBuilder()
+                        .setName("John")
+                        .setAge(25)
+                        .setEmail("john@mail.com")
+                        .build();
+
+        System.out.println("User created: " + user);
+    }
+}
+
+
+✅ Easy to read + flexible.
+
+🔹 Step 4: Builder in Spring Boot (Real-World Example)
+
+👉 Example: Building a UserProfile in your Full Stack app.
+Some fields are mandatory (id, name), some are optional (address, bio, phone, preferences).
+
+✅ Entity / DTO with Builder
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class UserProfile {
+    private Long id;
+    private String name;
+    private String email;
+    private String phone;
+    private String address;
+    private String bio;
+}
+
+
+⚡ Here we used Lombok’s @Builder → Spring Boot developers often use it (saves boilerplate code).
+
+✅ Service Layer
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserProfileService {
+
+    public UserProfile createUserProfile() {
+        return UserProfile.builder()
+                .id(101L)
+                .name("Alice")
+                .email("alice@mail.com")
+                .bio("Full Stack Developer")
+                .build();  // Only set what is needed
+    }
+}
+
+✅ Spring Boot Application (Client)
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class BuilderApp implements CommandLineRunner {
+
+    @Autowired
+    private UserProfileService userProfileService;
+
+    public static void main(String[] args) {
+        SpringApplication.run(BuilderApp.class, args);
+    }
+
+    @Override
+    public void run(String... args) {
+        UserProfile profile = userProfileService.createUserProfile();
+        System.out.println(profile);
+    }
+}
+
+🔹 Output
+UserProfile(id=101, name=Alice, email=alice@mail.com, phone=null, address=null, bio=Full Stack Developer)
+
+🔹 Step 5: Real-World Use Cases of Builder in Spring
+
+DTOs and Entities (User, Product, Order objects with optional fields).
+
+REST API Request/Response objects.
+
+Configuration objects (like Kafka, RabbitMQ configs).
+
+Lombok’s @Builder (very common in Spring Boot projects).
+      
+	  
+	  

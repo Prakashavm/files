@@ -1,0 +1,18 @@
+Docker
+======
+Components
+==========
+
+ * Docker Engine
+ * Docker hub
+ * it is portable and it is secure  and it is scalable
+
+
+Check Docker version
+====================
+
+ * cmd --> docker version
+ * 
+
+
+
